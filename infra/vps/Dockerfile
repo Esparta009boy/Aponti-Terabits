@@ -1,10 +1,12 @@
 FROM docker:27-dind
 
-RUN apk add --no-cache openssh-server bash shadow ca-certificates \
-    && (getent group docker >/dev/null 2>&1 || groupadd -r docker) \
-    && useradd -m -s /bin/bash -G docker terabits-deploy \
-    && usermod -p '*' terabits-deploy \
-    && mkdir -p /home/terabits-deploy/.ssh /opt/terabits/apps /etc/ssh/host_keys \
+RUN apk add --no-cache openssh-server bash ca-certificates
+
+RUN addgroup -S docker || true
+RUN adduser -D -s /bin/bash -G docker terabits-deploy
+RUN sed -i 's/^terabits-deploy:!/terabits-deploy:*/' /etc/shadow
+
+RUN mkdir -p /home/terabits-deploy/.ssh /opt/terabits/apps /etc/ssh/host_keys \
     && chown -R terabits-deploy:terabits-deploy /home/terabits-deploy /opt/terabits/apps \
     && chmod 700 /home/terabits-deploy/.ssh \
     && chmod 755 /opt/terabits/apps
