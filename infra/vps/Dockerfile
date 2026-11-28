@@ -1,12 +1,17 @@
-FROM docker:27-dind
+FROM ubuntu:24.04
 
-RUN apk add --no-cache openssh-server bash ca-certificates
+ENV DEBIAN_FRONTEND=noninteractive
 
-RUN addgroup -S docker || true
-RUN adduser -D -s /bin/bash -G docker terabits-deploy
-RUN sed -i 's/^terabits-deploy:!/terabits-deploy:*/' /etc/shadow
-
-RUN mkdir -p /home/terabits-deploy/.ssh /opt/terabits/apps /etc/ssh/host_keys \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    openssh-server \
+    docker.io \
+    ca-certificates \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /run/sshd /etc/ssh/host_keys /opt/terabits/apps \
+    && useradd -m -s /bin/bash -G docker terabits-deploy \
+    && usermod -p '*' terabits-deploy \
+    && mkdir -p /home/terabits-deploy/.ssh \
     && chown -R terabits-deploy:terabits-deploy /home/terabits-deploy /opt/terabits/apps \
     && chmod 700 /home/terabits-deploy/.ssh \
     && chmod 755 /opt/terabits/apps
